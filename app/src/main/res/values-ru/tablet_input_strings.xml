@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mouse_mode_touch_camera">Камера в 3D-играх (свайп)</string>
+    <string name="category_spen_air_actions">Воздушные жесты S Pen</string>
+    <string name="spen_enable_help">Включите действия для этого приложения в системных настройках воздушных жестов S Pen.</string>
+    <string name="spen_shortcut_help">Введите клавишу или комбинацию, например Q, Ctrl+Shift+R или F2. Чтобы убрать назначение, очистите поле.</string>
+    <string name="spen_invalid_shortcut">Неизвестная клавиша. Попробуйте Q, F2 или Ctrl+Shift+R.</string>
+    <string name="spen_click">Одно нажатие</string>
+    <string name="spen_double_click">Двойное нажатие</string>
+    <string name="spen_swipe_left">Взмах влево</string>
+    <string name="spen_swipe_right">Взмах вправо</string>
+    <string name="spen_swipe_up">Взмах вверх</string>
+    <string name="spen_swipe_down">Взмах вниз</string>
+    <string name="spen_circle_cw">Круг по часовой стрелке</string>
+    <string name="spen_circle_ccw">Круг против часовой стрелки</string>
+</resources>

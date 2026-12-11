@@ -13,10 +13,12 @@ import com.limelight.binding.audio.AndroidAudioRenderer;
 import com.limelight.binding.input.ControllerHandler;
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.binding.input.KeyboardTranslator;
+import com.limelight.binding.input.SPenAirActions;
 import com.limelight.binding.input.capture.InputCaptureManager;
 import com.limelight.binding.input.capture.InputCaptureProvider;
 import com.limelight.binding.input.touch.AbsoluteTouchContext;
 import com.limelight.binding.input.touch.RelativeTouchContext;
+import com.limelight.binding.input.touch.TouchCamera;
 import com.limelight.binding.input.driver.UsbDriverService;
 import com.limelight.binding.input.evdev.EvdevListener;
 import com.limelight.binding.input.touch.TouchContext;
@@ -147,6 +149,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     // Only 2 touches are supported
     private final TouchContext[] touchContextMap = new TouchContext[2];
+    private TouchCamera touchCamera;
     private final TouchContext[] trackpadContextMap = new TouchContext[2];
     private PanZoomHandler panZoomHandler;
     private long threeFingerDownTime = 0;
@@ -1406,6 +1409,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // We can't guarantee the state of modifiers keys which may have
         // lifted while focus was not on us. Clear the modifier state.
         this.modifierFlags = 0;
+        if (!hasFocus && touchCamera != null) {
+            touchCamera.reset();
+        }
 
         // With Android native pointer capture, capture is lost when focus is lost,
         // so it must be requested again when focus is regained.
@@ -2034,6 +2040,25 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private byte getModifierState() {
         return (byte) modifierFlags;
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        SPenAirActions airAction = SPenAirActions.fromKeyEvent(event);
+        if (airAction == null) {
+            return super.dispatchKeyEvent(event);
+        }
+
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 &&
+                connected && grabbedInput && hasWindowFocus()) {
+            String shortcut = ProfilesManager.getInstance().getOverlayingSharedPreferences(this)
+                    .getString(airAction.preferenceKey, "");
+            short[] keys = SPenAirActions.parseShortcut(shortcut);
+            if (keys != null && keys.length > 0) {
+                sendKeys(keys);
+            }
+        }
+        return true;
     }
 
     @Override
@@ -3090,6 +3115,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     if (isPanZoomMode) {
                         // panning the streamView
                         panZoomHandler.handleTouchEvent(event);
+                        return true;
+                    }
+
+                    if (touchCamera != null) {
+                        touchCamera.onTouchEvent(event);
                         return true;
                     }
 
@@ -4173,6 +4203,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 break;
             case 1: // Normal mouse
             case 5: // Normal mouse with swapped buttons
+            case TouchCamera.MOUSE_MODE:
                 prefConfig.enableMultiTouchScreen = false;
                 prefConfig.touchscreenTrackpad = false;
                 break;
@@ -4187,11 +4218,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 break;
         }
 
+        touchCamera = mode == TouchCamera.MOUSE_MODE
+                ? new TouchCamera(conn, streamContainer, REFERENCE_HORIZ_RES, REFERENCE_VERT_RES,
+                        prefConfig.trackpadSensitivityX, prefConfig.trackpadSensitivityY)
+                : null;
+
         //Initialize touch contexts
         for (int i = 0; i < touchContextMap.length; i++) {
             if (touchContextMap[i] != null) touchContextMap[i].cancelTouch();
-            if (mode == 4) {
-                // Touch mouse disabled
+            if (mode == 4 || touchCamera != null) {
                 touchContextMap[i] = null;
             } else if (!prefConfig.touchscreenTrackpad) {
                 touchContextMap[i] = new AbsoluteTouchContext(conn, i, streamContainer, mode == 5);

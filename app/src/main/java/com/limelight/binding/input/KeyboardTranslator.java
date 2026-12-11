@@ -181,8 +181,6 @@ public class KeyboardTranslator implements InputManager.InputDeviceListener {
      * @return a GFE keycode for the given keycode
      */
     public short translate(int keycode, int scancode, int deviceId) {
-        int translated;
-
         // If a device ID was provided, look up the keyboard mapping
         // Force qwerty will break user's keyboard layout settings
         if (prefConfig.forceQwerty && deviceId >= 0) {
@@ -197,6 +195,26 @@ public class KeyboardTranslator implements InputManager.InputDeviceListener {
             }
         }
         
+        int translated = translateRawKeyCode(keycode);
+        if (translated == 0) {
+            // Do not translate with scan code if we have a normalized mapping
+            if (hasNormalizedMapping(keycode, deviceId)) {
+                return 0;
+            }
+
+            // Fall back to scancode translation
+            translated = KeyMapper.getWindowsKeyCode(scancode);
+            if (translated < 0) {
+                return 0;
+            }
+        }
+
+        return (short) ((KEY_PREFIX << 8) | translated);
+    }
+
+    static int translateRawKeyCode(int keycode) {
+        int translated;
+
         // This is a poor man's mapping between Android key codes
         // and Windows VK_* codes. For all defined VK_ codes, see:
         // https://msdn.microsoft.com/en-us/library/windows/desktop/dd375731(v=vs.85).aspx
@@ -409,20 +427,7 @@ public class KeyboardTranslator implements InputManager.InputDeviceListener {
             }
         }
 
-        if (translated == 0) {
-            // Do not translate with scan code if we have a normalized mapping
-            if (hasNormalizedMapping(keycode, deviceId)) {
-                return 0;
-            }
-
-            // Fall back to scancode translation
-            translated = KeyMapper.getWindowsKeyCode(scancode);
-            if (translated < 0) {
-                return 0;
-            }
-        }
-
-        return (short) ((KEY_PREFIX << 8) | translated);
+        return translated;
     }
 
     @Override

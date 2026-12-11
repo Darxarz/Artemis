@@ -361,6 +361,17 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="category_spen_air_actions"
+        android:title="@string/category_spen_air_actions"
+        app:initialExpandedChildrenCount="0"
+        app:iconSpaceReserved="false">
+        <Preference
+            android:selectable="false"
+            android:summary="@string/spen_enable_help"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="category_input_settings"
         android:title="@string/category_input_settings"
         app:initialExpandedChildrenCount="1"

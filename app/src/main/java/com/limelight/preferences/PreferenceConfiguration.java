@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.view.Display;
 
+import com.limelight.binding.input.touch.TouchCamera;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.profiles.ProfilesManager;
 
@@ -904,6 +905,7 @@ private static int getFramePacingValue(Context context) {
                 break;
             case 1: // Normal mouse
             case 5: // Normal mouse with swapped buttons
+            case TouchCamera.MOUSE_MODE:
                 config.enableMultiTouchScreen = false;
                 config.touchscreenTrackpad = false;
                 break;

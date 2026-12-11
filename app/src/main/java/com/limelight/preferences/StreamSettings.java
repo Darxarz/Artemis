@@ -50,6 +50,7 @@ import com.limelight.GameMenu;
 import com.limelight.LimeLog;
 import com.limelight.PcView;
 import com.limelight.R;
+import com.limelight.binding.input.SPenAirActions;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardControllerConfigurationLoader;
 import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.utils.Dialog;
@@ -335,6 +336,26 @@ public class StreamSettings extends AppCompatActivity {
         public void initializePreferences() {
             addPreferencesFromResource(R.xml.preferences);
             PreferenceScreen screen = getPreferenceScreen();
+            PreferenceCategory spenCategory = findPreference("category_spen_air_actions");
+            if (spenCategory != null) {
+                for (SPenAirActions action : SPenAirActions.values()) {
+                    EditTextPreference shortcut = new EditTextPreference(requireContext());
+                    shortcut.setKey(action.preferenceKey);
+                    shortcut.setTitle(action.label);
+                    shortcut.setDialogMessage(R.string.spen_shortcut_help);
+                    shortcut.setIconSpaceReserved(false);
+                    shortcut.setSummaryProvider(EditTextPreference.SimpleSummaryProvider.getInstance());
+                    shortcut.setOnBindEditTextListener(editText -> editText.setSingleLine(true));
+                    shortcut.setOnPreferenceChangeListener((preference, value) -> {
+                        if (SPenAirActions.parseShortcut((String) value) != null) {
+                            return true;
+                        }
+                        Toast.makeText(requireContext(), R.string.spen_invalid_shortcut, Toast.LENGTH_SHORT).show();
+                        return false;
+                    });
+                    spenCategory.addPreference(shortcut);
+                }
+            }
 
             AppCompatActivity activity = (AppCompatActivity) requireActivity();
             PackageManager pm = activity.getPackageManager();
