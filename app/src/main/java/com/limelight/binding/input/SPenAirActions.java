@@ -52,21 +52,7 @@ public enum SPenAirActions {
         Set<Short> modifiers = new LinkedHashSet<>();
         Set<Short> keys = new LinkedHashSet<>();
         for (String part : shortcut.split("\\+", -1)) {
-            String name = part.trim().toUpperCase(Locale.ROOT);
-            switch (name) {
-                case "CTRL": name = "CTRL_LEFT"; break;
-                case "SHIFT": name = "SHIFT_LEFT"; break;
-                case "ALT": name = "ALT_LEFT"; break;
-                case "WIN": case "META": name = "META_LEFT"; break;
-                case "ESC": name = "ESCAPE"; break;
-                case "LEFT": case "RIGHT": case "UP": case "DOWN": name = "DPAD_" + name; break;
-                case "HOME": name = "MOVE_HOME"; break;
-                case "END": name = "MOVE_END"; break;
-                case "DEL": case "DELETE": name = "FORWARD_DEL"; break;
-                case "BACKSPACE": name = "DEL"; break;
-                default: break;
-            }
-            int androidKey = KeyEvent.keyCodeFromString("KEYCODE_" + name);
+            int androidKey = keyCodeForShortcutToken(part);
             short key = (short) KeyboardTranslator.translateRawKeyCode(androidKey);
             if (key == 0) {
                 return null;
@@ -83,5 +69,23 @@ public enum SPenAirActions {
             shortcutKeys[index++] = key;
         }
         return shortcutKeys;
+    }
+
+    public static int keyCodeForShortcutToken(String token) {
+        String name = token.trim().toUpperCase(Locale.ROOT);
+        switch (name) {
+            case "CTRL": name = "CTRL_LEFT"; break;
+            case "SHIFT": name = "SHIFT_LEFT"; break;
+            case "ALT": name = "ALT_LEFT"; break;
+            case "WIN": case "META": name = "META_LEFT"; break;
+            case "ESC": name = "ESCAPE"; break;
+            case "LEFT": case "RIGHT": case "UP": case "DOWN": name = "DPAD_" + name; break;
+            case "HOME": name = "MOVE_HOME"; break;
+            case "END": name = "MOVE_END"; break;
+            case "DEL": case "DELETE": name = "FORWARD_DEL"; break;
+            case "BACKSPACE": name = "DEL"; break;
+            default: break;
+        }
+        return KeyEvent.keyCodeFromString("KEYCODE_" + name);
     }
 }

@@ -339,21 +339,7 @@ public class StreamSettings extends AppCompatActivity {
             PreferenceCategory spenCategory = findPreference("category_spen_air_actions");
             if (spenCategory != null) {
                 for (SPenAirActions action : SPenAirActions.values()) {
-                    EditTextPreference shortcut = new EditTextPreference(requireContext());
-                    shortcut.setKey(action.preferenceKey);
-                    shortcut.setTitle(action.label);
-                    shortcut.setDialogMessage(R.string.spen_shortcut_help);
-                    shortcut.setIconSpaceReserved(false);
-                    shortcut.setSummaryProvider(EditTextPreference.SimpleSummaryProvider.getInstance());
-                    shortcut.setOnBindEditTextListener(editText -> editText.setSingleLine(true));
-                    shortcut.setOnPreferenceChangeListener((preference, value) -> {
-                        if (SPenAirActions.parseShortcut((String) value) != null) {
-                            return true;
-                        }
-                        Toast.makeText(requireContext(), R.string.spen_invalid_shortcut, Toast.LENGTH_SHORT).show();
-                        return false;
-                    });
-                    spenCategory.addPreference(shortcut);
+                    spenCategory.addPreference(new SPenShortcutPreference(requireContext(), action));
                 }
             }
 

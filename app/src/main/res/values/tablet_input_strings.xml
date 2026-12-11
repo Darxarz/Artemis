@@ -3,8 +3,6 @@
     <string name="mouse_mode_touch_camera">3D camera (swipe)</string>
     <string name="category_spen_air_actions">S Pen Air actions</string>
     <string name="spen_enable_help">Enable app actions for this app in your device’s S Pen Air actions settings.</string>
-    <string name="spen_shortcut_help">Enter a key or combo such as Q, Ctrl+Shift+R, or F2. Clear the field to unassign.</string>
-    <string name="spen_invalid_shortcut">Unknown key. Try Q, F2, or Ctrl+Shift+R.</string>
     <string name="spen_click">Single press</string>
     <string name="spen_double_click">Double press</string>
     <string name="spen_swipe_left">Swipe left</string>
@@ -13,4 +11,13 @@
     <string name="spen_swipe_down">Swipe down</string>
     <string name="spen_circle_cw">Clockwise circle</string>
     <string name="spen_circle_ccw">Counterclockwise circle</string>
+    <string name="spen_special_keys">Special keys</string>
+    <string name="spen_function_keys">F1–F12</string>
+    <string name="spen_letters_and_numbers">Letters and digits</string>
+    <string name="spen_symbols_and_numpad">Symbols and numpad</string>
+    <string name="spen_space_key">Space</string>
+    <string name="spen_modifier_ctrl" translatable="false">Ctrl</string>
+    <string name="spen_modifier_shift" translatable="false">Shift</string>
+    <string name="spen_modifier_alt" translatable="false">Alt</string>
+    <string name="spen_modifier_win" translatable="false">Win</string>
 </resources>
